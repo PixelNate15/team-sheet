@@ -428,6 +428,10 @@ export const setFixtureFee = (fixtureId: number, feePence: number | null) =>
 export const setFeePaid = (fixtureId: number, userId: string, paid: boolean) =>
   rpc<void>('set_fee_paid', { p_fixture: fixtureId, p_user: userId, p_paid: paid });
 
+/** League rule 23(b), per team: the captain or a club admin sets it (0-10). */
+export const setPlayUpLimit = (squadId: number, limit: number) =>
+  rpc<void>('set_play_up_limit', { p_squad: squadId, p_limit: limit });
+
 export async function setSquadDefaultFee(squadId: number, feePence: number | null) {
   unwrap(await supabase.from('squads').update({ default_match_fee_pence: feePence }).eq('id', squadId));
 }
@@ -481,7 +485,6 @@ export const fetchSeasonReport = (seasonId: number) => rpc<SeasonReport>('season
 
 // ---------------------------------------------------------------- playing up
 /** Most times a player can be borrowed by a higher team in one season (enforced by the database). */
-export const PLAY_UP_LIMIT = 2;
 export const fetchBorrowablePlayers = (fixtureId: number) =>
   rpc<BorrowablePlayer[]>('borrowable_players', { p_fixture: fixtureId });
 export const borrowPlayer = (fixtureId: number, userId: string) =>

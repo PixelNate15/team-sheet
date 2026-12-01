@@ -32,6 +32,8 @@ export interface Squad {
   division_id: number | null;
   captain_id: string | null;
   default_match_fee_pence: number | null;
+  /** League rule 23(b): times a player can play up for this team a season. */
+  play_up_limit: number;
 }
 
 export interface Division {
@@ -416,6 +418,8 @@ export interface BorrowablePlayer {
   limit_reached: boolean;
   borrowed: boolean;
   injured: boolean;
+  /** The borrowing team's play-up limit. */
+  play_up_limit: number;
 }
 
 export interface ResultSubmission {

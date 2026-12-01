@@ -7,14 +7,15 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { borrowPlayer, fetchBorrowablePlayers, PLAY_UP_LIMIT } from '@/lib/api';
+import { borrowPlayer, fetchBorrowablePlayers } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { formatForm } from '@/lib/format';
 import { space } from '@/theme';
 
 /**
  * Borrow a player from a lower team for one fixture, when the team is short.
- * Each player can play up at most twice a season; the database enforces it.
+ * Each player can play up at most the team's play-up limit a season (set under
+ * Club → League rules); the database enforces it.
  */
 export default function BorrowPlayer() {
   const { fixtureId } = useLocalSearchParams<{ fixtureId: string }>();
@@ -33,12 +34,14 @@ export default function BorrowPlayer() {
 
   const rows = list.data ?? [];
   const groups = [...new Set(rows.map((r) => r.squad_name))];
+  const limit = rows[0]?.play_up_limit;
 
   return (
     <Screen>
       <Text variant="body" color="textMuted">
         Short of players? Borrow someone from a lower team for this fixture only. Check they can play first: they’ll be
-        marked available and told. Each player can play up {PLAY_UP_LIMIT} times a season.
+        marked available and told.
+        {limit != null ? ` Your team’s limit is ${limit === 1 ? 'once' : limit === 2 ? 'twice' : `${limit} times`} a season per player.` : ''}
       </Text>
 
       {list.isPending ? (
@@ -67,7 +70,7 @@ export default function BorrowPlayer() {
                             {r.first_name} {r.surname}
                           </Text>
                           <Text variant="small" color="textMuted">
-                            Form {formatForm(r.form)} · played up {r.times_played_up} of {PLAY_UP_LIMIT}
+                            Form {formatForm(r.form)} · played up {r.times_played_up} of {r.play_up_limit}
                           </Text>
                         </View>
                         {r.borrowed ? (

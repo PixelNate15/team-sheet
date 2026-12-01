@@ -98,6 +98,10 @@ export default function Club() {
         <Pressable style={styles.row} onPress={() => router.push('/club/venues')}>
           <ListRow icon="location-outline" title="Venues" subtitle="Opponents’ addresses, parking and courts" />
         </Pressable>
+        <View style={[styles.divider, { backgroundColor: c.border }]} />
+        <Pressable style={styles.row} onPress={() => router.push('/club/rules')}>
+          <ListRow icon="book-outline" title="League rules" subtitle="How often players can play up for your team" />
+        </Pressable>
       </Card>
 
       {isAdmin ? (
