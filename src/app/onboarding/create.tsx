@@ -5,9 +5,12 @@ import { z } from 'zod';
 
 import { SectionHeader } from '@/components/Bits';
 import { Button } from '@/components/Button';
-import { TextField } from '@/components/Field';
+import { Segmented, TextField } from '@/components/Field';
 import { Text } from '@/components/Text';
-import { createClub } from '@/lib/api';
+import { createClub, updateProfile } from '@/lib/api';
+import { GenderField } from '@/components/GenderField';
+import { TEAM_TYPES } from '@/lib/teams';
+import type { Gender, TeamType } from '@/lib/types';
 import { useAuth } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
 import { space, useTheme } from '@/theme';
@@ -30,7 +33,10 @@ type Field = keyof z.input<typeof schema>;
 export default function CreateClub() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { refreshMe } = useAuth();
+  const { refreshMe, me, userId } = useAuth();
+  const [gender, setGender] = useState<Gender | null>(me?.profile.gender ?? null);
+  const [teamType, setTeamType] = useState<TeamType>(me?.profile.gender === 'female' ? 'ladies' : 'mens');
+  const [genderError, setGenderError] = useState<string | null>(null);
   const [form, setForm] = useState<Record<Field, string>>({
     clubName: '',
     squadName: 'Men’s 1st Team',
@@ -50,10 +56,16 @@ export default function CreateClub() {
       setErrors(e);
       return;
     }
+    if (!gender) {
+      setGenderError('Choose man or woman');
+      return;
+    }
+    setGenderError(null);
     setErrors({});
     setBusy(true);
     try {
-      await createClub(parsed.data);
+      if (gender !== me?.profile.gender && userId) await updateProfile(userId, { gender });
+      await createClub({ ...parsed.data, teamType });
       await refreshMe();
     } catch (e) {
       setErrors({ form: errorMessage(e) });
@@ -77,6 +89,8 @@ export default function CreateClub() {
 
         <SectionHeader title="Your first team" />
         <TextField label="Team name" value={form.squadName} onChangeText={set('squadName')} error={errors.squadName} />
+        <Segmented value={teamType} onChange={setTeamType} options={TEAM_TYPES} />
+        {me?.profile.gender ? null : <GenderField value={gender} onChange={setGender} error={genderError} />}
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <View style={{ flex: 2 }}>
             <TextField label="League division" value={form.divisionName} onChangeText={set('divisionName')} error={errors.divisionName} />

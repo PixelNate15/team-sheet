@@ -10,7 +10,12 @@ export interface Profile {
   expo_push_token: string | null;
   notifications_enabled: boolean;
   avatar_path: string | null;
+  gender: Gender | null;
 }
+
+export type Gender = 'male' | 'female';
+/** Men's and ladies' teams are 'level' teams: a player is in at most one level and one mixed team. */
+export type TeamType = 'mens' | 'ladies' | 'mixed';
 
 export interface Club {
   id: number;
@@ -32,6 +37,7 @@ export interface Squad {
   division_id: number | null;
   captain_id: string | null;
   default_match_fee_pence: number | null;
+  team_type: TeamType;
   /** League rule 23(b): times a player can play up for this team a season. */
   play_up_limit: number;
 }
@@ -66,6 +72,8 @@ export interface MyFixture {
   team_selected: boolean;
   /** Playing up for a higher team in this fixture. */
   is_borrowed: boolean;
+  squad_id: number;
+  team_type: TeamType;
 }
 
 export interface FixtureRow {
@@ -118,6 +126,8 @@ export interface MyResult {
   feedback_given: boolean;
   team_sets_won: number;
   team_sets_lost: number;
+  squad_name: string;
+  team_type: TeamType;
 }
 
 export interface MatchRow {
@@ -176,9 +186,15 @@ export interface ClubPlayer {
   first_name: string;
   surname: string;
   role: 'member' | 'admin';
-  squad_id: number | null;
+  gender: Gender | null;
+  /** Every team the player is in (a level team and/or a mixed team). */
+  squad_ids: number[];
+  /** Their teams' names, e.g. "Men's 1st · Mixed 1st". */
   squad_name: string | null;
-  squad_ranking: number | null;
+  level_squad_id: number | null;
+  level_ranking: number | null;
+  mixed_squad_id: number | null;
+  mixed_ranking: number | null;
   division_name: string | null;
   is_captain: boolean;
   games_played: number;
@@ -250,6 +266,9 @@ export interface AvailablePlayer {
   first_name: string;
   surname: string;
   form: number | null;
+  gender: Gender | null;
+  /** The other team this player is already playing for that day, if any. */
+  playing_elsewhere: string | null;
 }
 
 export interface FormPoint {
@@ -420,6 +439,8 @@ export interface BorrowablePlayer {
   injured: boolean;
   /** The borrowing team's play-up limit. */
   play_up_limit: number;
+  gender: Gender | null;
+  playing_elsewhere: string | null;
 }
 
 export interface ResultSubmission {

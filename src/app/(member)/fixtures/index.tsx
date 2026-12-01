@@ -6,6 +6,7 @@ import { Chip, EmptyState, ErrorState, Skeleton } from '@/components/Bits';
 import { Button } from '@/components/Button';
 import { Segmented } from '@/components/Field';
 import { FixtureCard } from '@/components/FixtureCard';
+import { PlayerTeamSwitcher } from '@/components/PlayerTeamSwitcher';
 import { Screen } from '@/components/Screen';
 import { useSignedIn } from '@/lib/auth';
 import { useMyFixtures, useRefreshAll, useSetAvailability } from '@/lib/hooks';
@@ -19,7 +20,7 @@ type Filter = 'all' | 'reply' | 'selected';
  * not-submitted toggle) and the Selected Fixtures screen.
  */
 export default function Fixtures() {
-  const { me } = useSignedIn();
+  const { myTeams } = useSignedIn();
   const q = useMyFixtures();
   const refresh = useRefreshAll();
   const [filter, setFilter] = useState<Filter>('all');
@@ -30,6 +31,7 @@ export default function Fixtures() {
 
   return (
     <Screen onRefresh={refresh}>
+      <PlayerTeamSwitcher />
       <Segmented
         value={filter}
         onChange={setFilter}
@@ -39,7 +41,7 @@ export default function Fixtures() {
           { value: 'selected', label: 'Selected' },
         ]}
       />
-      {!me.mySquadId ? (
+      {myTeams.length === 0 ? (
         <EmptyState icon="people-outline" title="You’re not in a team yet" message="Fixtures appear once you’ve been added to a squad." />
       ) : q.isPending ? (
         <Skeleton count={4} />

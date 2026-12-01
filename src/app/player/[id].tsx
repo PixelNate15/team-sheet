@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Avatar, Chip, ErrorState, InfoRow, Loading, SectionHeader, Stat } from '@/components/Bits';
 import { Card } from '@/components/Card';
+import { Segmented } from '@/components/Field';
 import { LineChart } from '@/components/LineChart';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
@@ -11,6 +13,8 @@ import { PartnerStatsList } from '@/components/PartnerStats';
 import { fetchClubPlayers, fetchFeedbackReceived, fetchFormHistory, fetchPartnerStats } from '@/lib/api';
 import { formatForm, fullDate, fullName, parseDate } from '@/lib/format';
 import { useRefreshAll } from '@/lib/hooks';
+import { TEAM_TYPES } from '@/lib/teams';
+import type { TeamType } from '@/lib/types';
 import { space } from '@/theme';
 
 /** Port of captain_expanded_player_card.py: stats, form over 10 weeks and the last 10 partner ratings. */
@@ -20,7 +24,12 @@ export default function PlayerDetail() {
   const players = useQuery({ queryKey: ['clubPlayers'], queryFn: fetchClubPlayers });
   const form = useQuery({ queryKey: ['formHistory', id], queryFn: () => fetchFormHistory(id) });
   const feedback = useQuery({ queryKey: ['feedbackReceived', id, 10], queryFn: () => fetchFeedbackReceived(id, 10) });
-  const partners = useQuery({ queryKey: ['partnerStats', id], queryFn: () => fetchPartnerStats(id) });
+  // Form is shared across all a player's teams; partner stats can be narrowed to one type of team.
+  const [type, setType] = useState<TeamType | 'all'>('all');
+  const partners = useQuery({
+    queryKey: ['partnerStats', id, type],
+    queryFn: () => fetchPartnerStats(id, type === 'all' ? null : type),
+  });
 
   const p = players.data?.find((x) => x.user_id === id);
   if (players.isPending) return <Loading />;
@@ -46,7 +55,7 @@ export default function PlayerDetail() {
       <View style={{ alignItems: 'center', gap: space.sm }}>
         <Avatar userId={p.user_id} first={p.first_name} surname={p.surname} size={84} />
         <Text variant="title">{fullName(p)}</Text>
-        <View style={{ flexDirection: 'row', gap: space.xs }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.xs }}>
           {p.squad_name ? <Chip label={p.squad_name} tone="accent" /> : <Chip label="No team" />}
           {p.is_captain ? <Chip label="Captain" tone="success" /> : null}
           {p.injury_description ? <Chip label="Injured" tone="warning" icon="bandage-outline" /> : null}
@@ -74,6 +83,7 @@ export default function PlayerDetail() {
       </Card>
 
       <SectionHeader title="Partners" />
+      <Segmented value={type} onChange={setType} options={[{ value: 'all', label: 'All' }, ...TEAM_TYPES]} />
       {partners.error ? (
         <ErrorState error={partners.error} onRetry={() => partners.refetch()} />
       ) : partners.data ? (

@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/Bits';
 import { Button } from '@/components/Button';
 import { EmailLinkWarning } from '@/components/EmailLinkWarning';
 import { TextField } from '@/components/Field';
+import { GenderField } from '@/components/GenderField';
 import { Text } from '@/components/Text';
 import { authRedirectUrl } from '@/lib/auth-links';
 import { PRIVACY_POLICY_URL } from '@/lib/config';
@@ -29,6 +30,7 @@ const schema = z
   .object({
     firstName: name,
     surname: name,
+    gender: z.enum(['male', 'female'], { message: 'Choose man or woman' }),
     email: z.string().trim().email('Enter a valid email address'),
     password: z.string().min(8, 'Use at least 8 characters').max(72, 'Use at most 72 characters'),
     confirm: z.string(),
@@ -36,17 +38,25 @@ const schema = z
   })
   .refine((v) => v.password === v.confirm, { path: ['confirm'], message: 'Passwords don’t match' });
 
-type Errors = Partial<Record<'firstName' | 'surname' | 'email' | 'password' | 'confirm' | 'consent' | 'form', string>>;
+type Errors = Partial<Record<'firstName' | 'surname' | 'gender' | 'email' | 'password' | 'confirm' | 'consent' | 'form', string>>;
 
 export default function SignUp() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const [form, setForm] = useState({ firstName: '', surname: '', email: '', password: '', confirm: '', consent: false });
+  const [form, setForm] = useState<{
+    firstName: string;
+    surname: string;
+    gender: 'male' | 'female' | null;
+    email: string;
+    password: string;
+    confirm: string;
+    consent: boolean;
+  }>({ firstName: '', surname: '', gender: null, email: '', password: '', confirm: '', consent: false });
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
 
-  const set = (k: keyof typeof form) => (v: string | boolean) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k: keyof typeof form) => (v: string | boolean | null) => setForm((f) => ({ ...f, [k]: v }));
 
   async function submit() {
     const parsed = schema.safeParse(form);
@@ -62,7 +72,7 @@ export default function SignUp() {
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
-        data: { first_name: parsed.data.firstName, surname: parsed.data.surname },
+        data: { first_name: parsed.data.firstName, surname: parsed.data.surname, gender: parsed.data.gender },
         // The confirmation link opens the app, which signs the player straight in.
         emailRedirectTo: await authRedirectUrl(),
       },
@@ -109,6 +119,7 @@ export default function SignUp() {
             <TextField label="Surname" value={form.surname} onChangeText={set('surname')} autoComplete="family-name" textContentType="familyName" error={errors.surname} />
           </View>
         </View>
+        <GenderField value={form.gender} onChange={set('gender')} error={errors.gender} />
         <TextField
           label="Email"
           value={form.email}

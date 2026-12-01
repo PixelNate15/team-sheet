@@ -7,12 +7,12 @@ select plan(23);
 
 -- ------------------------------------------------------------------ test data
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-0000000005a1', 'f-cap@test.dev', '{"first_name":"Cara","surname":"Captain"}'),
-  ('00000000-0000-0000-0000-0000000005b1', 'f-p1@test.dev',  '{"first_name":"Pat","surname":"One"}'),
-  ('00000000-0000-0000-0000-0000000005b2', 'f-p2@test.dev',  '{"first_name":"Pip","surname":"Two"}'),
-  ('00000000-0000-0000-0000-0000000005b3', 'f-p3@test.dev',  '{"first_name":"Pam","surname":"Three"}'),
-  ('00000000-0000-0000-0000-0000000005b4', 'f-p4@test.dev',  '{"first_name":"Pez","surname":"Four"}'),
-  ('00000000-0000-0000-0000-0000000005c1', 'f-out@test.dev', '{"first_name":"Oscar","surname":"Outsider"}');
+  ('00000000-0000-0000-0000-0000000005a1', 'f-cap@test.dev', '{"gender":"male","first_name":"Cara","surname":"Captain"}'),
+  ('00000000-0000-0000-0000-0000000005b1', 'f-p1@test.dev',  '{"gender":"male","first_name":"Pat","surname":"One"}'),
+  ('00000000-0000-0000-0000-0000000005b2', 'f-p2@test.dev',  '{"gender":"male","first_name":"Pip","surname":"Two"}'),
+  ('00000000-0000-0000-0000-0000000005b3', 'f-p3@test.dev',  '{"gender":"male","first_name":"Pam","surname":"Three"}'),
+  ('00000000-0000-0000-0000-0000000005b4', 'f-p4@test.dev',  '{"gender":"male","first_name":"Pez","surname":"Four"}'),
+  ('00000000-0000-0000-0000-0000000005c1', 'f-out@test.dev', '{"gender":"male","first_name":"Oscar","surname":"Outsider"}');
 
 insert into public.clubs (id, name, join_code) overriding system value values
   (9501, 'Feature Club A', 'FEATAA'), (9502, 'Feature Club B', 'FEATBB');

@@ -6,6 +6,7 @@
 import type { PollVote } from './polls';
 import { supabase } from './supabase';
 import type {
+  TeamType,
   AvailabilityReply,
   AvailablePlayer,
   BorrowablePlayer,
@@ -64,7 +65,8 @@ export interface Me {
   profile: Profile;
   membership: Membership | null;
   squads: Squad[];
-  mySquadId: number | null;
+  /** The teams this player is in: at most one men's/ladies' team and one mixed team. */
+  mySquadIds: number[];
 }
 
 export async function fetchMe(userId: string): Promise<Me> {
@@ -75,11 +77,11 @@ export async function fetchMe(userId: string): Promise<Me> {
       .select('club_id, role, club:clubs(id, name, join_code)')
       .eq('user_id', userId)
       .maybeSingle(),
-    supabase.from('squad_players').select('squad_id').eq('user_id', userId).maybeSingle(),
+    supabase.from('squad_players').select('squad_id, slot').eq('user_id', userId).order('slot'),
   ]);
   const profile = unwrap<Profile>(profileRes);
   const membership = unwrap<Membership | null>(memberRes);
-  const mySquad = unwrap<{ squad_id: number } | null>(squadRes);
+  const mySquads = unwrap<{ squad_id: number }[]>(squadRes);
 
   let squads: Squad[] = [];
   if (membership) {
@@ -87,7 +89,7 @@ export async function fetchMe(userId: string): Promise<Me> {
       await supabase.from('squads').select('*').eq('club_id', membership.club_id).order('ranking'),
     );
   }
-  return { profile, membership, squads, mySquadId: mySquad?.squad_id ?? null };
+  return { profile, membership, squads, mySquadIds: mySquads.map((s) => s.squad_id) };
 }
 
 export async function updateProfile(userId: string, patch: Partial<Profile>) {
@@ -100,6 +102,7 @@ export const createClub = (args: {
   squadName: string;
   divisionName: string;
   teamCount: number;
+  teamType: TeamType;
 }) =>
   rpc<number>('create_club', {
     p_club_name: args.clubName,
@@ -107,6 +110,7 @@ export const createClub = (args: {
     p_squad_name: args.squadName,
     p_division_name: args.divisionName,
     p_team_count: args.teamCount,
+    p_team_type: args.teamType,
   });
 
 export const joinClub = (code: string) => rpc<number>('join_club', { p_code: code });
@@ -301,11 +305,13 @@ export const saveFixture = (v: {
 export const removeFixture = (fixtureId: number) => rpc<void>('remove_fixture', { p_fixture: fixtureId });
 export const addPlayersToSquad = (squadId: number, userIds: string[]) =>
   rpc<number>('add_players_to_squad', { p_squad: squadId, p_users: userIds });
-export const movePlayerDown = (userId: string) => rpc<string | null>('move_player_down', { p_user: userId });
+export const movePlayerDown = (userId: string, squadId: number) =>
+  rpc<string | null>('move_player_down', { p_user: userId, p_squad: squadId });
 
 // ---------------------------------------------------------------- club admin
-export const adminSetPlayerSquad = (userId: string, squadId: number | null) =>
-  rpc<void>('admin_set_player_squad', { p_user: userId, p_squad: squadId });
+/** Put a member in a team (replacing their team of the same kind), or with squadId null take them out of a 'level' or 'mixed' team. */
+export const adminSetPlayerSquad = (userId: string, squadId: number | null, slot?: 'level' | 'mixed') =>
+  rpc<void>('admin_set_player_squad', { p_user: userId, p_squad: squadId, p_slot: slot ?? null });
 export const setCurrentSeason = (seasonId: number) => rpc<void>('set_current_season', { p_season: seasonId });
 
 export async function fetchSeasons(clubId: number): Promise<Season[]> {
@@ -324,13 +330,15 @@ export async function createDivision(clubId: number, name: string, teamCount: nu
   unwrap(await supabase.from('divisions').insert({ club_id: clubId, name: name.trim(), team_count: teamCount }));
 }
 
-export async function createSquad(clubId: number, name: string, ranking: number, divisionId: number | null) {
+export async function createSquad(clubId: number, name: string, ranking: number, divisionId: number | null, teamType: TeamType) {
   unwrap(
-    await supabase.from('squads').insert({ club_id: clubId, name: name.trim(), ranking, division_id: divisionId }),
+    await supabase
+      .from('squads')
+      .insert({ club_id: clubId, name: name.trim(), ranking, division_id: divisionId, team_type: teamType }),
   );
 }
 
-export async function updateSquad(squadId: number, patch: Partial<Pick<Squad, 'name' | 'division_id' | 'captain_id'>>) {
+export async function updateSquad(squadId: number, patch: Partial<Pick<Squad, 'name' | 'division_id' | 'captain_id' | 'team_type' | 'ranking'>>) {
   unwrap(await supabase.from('squads').update(patch).eq('id', squadId));
 }
 
@@ -351,7 +359,8 @@ export async function renameClub(clubId: number, name: string) {
 }
 
 // ---------------------------------------------------------------- stats & league table
-export const fetchPartnerStats = (userId: string) => rpc<PartnerStat[]>('partner_stats', { p_user: userId });
+export const fetchPartnerStats = (userId: string, teamType?: TeamType | null) =>
+  rpc<PartnerStat[]>('partner_stats', { p_user: userId, p_type: teamType ?? null });
 export const fetchSquadPairings = (squadId: number) => rpc<SquadPairing[]>('squad_pairings', { p_squad: squadId });
 export const fetchOpponentRecord = (squadId: number) => rpc<OpponentRecord[]>('opponent_record', { p_squad: squadId });
 

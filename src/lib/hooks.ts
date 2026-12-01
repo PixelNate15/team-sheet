@@ -1,14 +1,32 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Alert } from 'react-native';
 
 import { fetchCurrentInjury, fetchMyFixtures, fetchMyResults, setAvailability } from './api';
 import { useSignedIn } from './auth';
 import { errorMessage } from './errors';
-import type { MyResult } from './types';
+import { teamSlot } from './teams';
+import type { MyFixture, MyResult, TeamType } from './types';
 
+/**
+ * The kind of team ('level' or 'mixed') the player tabs are showing, or null
+ * when the player isn't in a team. Playing up counts with the same kind of team.
+ */
+function usePlayerSlot() {
+  const { playerTeam } = useSignedIn();
+  return playerTeam ? teamSlot(playerTeam.team_type) : null;
+}
+
+const inSlot = (slot: string | null, type: TeamType) => !slot || teamSlot(type) === slot;
+
+/** Upcoming fixtures for the team chosen on the player tabs. */
 export function useMyFixtures() {
-  return useQuery({ queryKey: ['myFixtures'], queryFn: fetchMyFixtures });
+  const slot = usePlayerSlot();
+  return useQuery({
+    queryKey: ['myFixtures'],
+    queryFn: fetchMyFixtures,
+    select: useCallback((rows: MyFixture[]) => rows.filter((f) => inSlot(slot, f.team_type)), [slot]),
+  });
 }
 
 export function useMyResults() {
@@ -37,11 +55,13 @@ export interface FixtureResultGroup {
   rubbers: MyResult[];
 }
 
+/** Results for the team chosen on the player tabs, grouped by fixture (`data` stays unfiltered, for feedback). */
 export function useGroupedResults() {
   const q = useMyResults();
+  const slot = usePlayerSlot();
   const groups = useMemo(() => {
     const map = new Map<number, FixtureResultGroup>();
-    for (const r of q.data ?? []) {
+    for (const r of (q.data ?? []).filter((x) => inSlot(slot, x.team_type))) {
       let g = map.get(r.fixture_id);
       if (!g) {
         g = {
@@ -58,7 +78,7 @@ export function useGroupedResults() {
       g.rubbers.push(r);
     }
     return [...map.values()];
-  }, [q.data]);
+  }, [q.data, slot]);
   return { ...q, groups };
 }
 

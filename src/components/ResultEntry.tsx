@@ -114,7 +114,7 @@ function ResultForm({
     () =>
       (players.data ?? [])
         // Players sending scores choose from the picked team; captains from the whole team.
-        .filter((p) => (mode === 'submit' ? teamIds.includes(p.user_id) : p.squad_id === f.squad_id || slots.includes(p.user_id)))
+        .filter((p) => (mode === 'submit' ? teamIds.includes(p.user_id) : p.squad_ids.includes(f.squad_id) || slots.includes(p.user_id)))
         .map((p) => ({ user_id: p.user_id, first_name: p.first_name, surname: p.surname, form: p.form })),
     [players.data, f.squad_id, slots, mode, teamIds],
   );

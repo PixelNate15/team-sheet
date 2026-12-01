@@ -8,13 +8,13 @@ select plan(29);
 -- ------------------------------------------------------------------ fixtures
 -- Users (the trigger creates their profiles)
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-0000000000a1', 'cap@test.dev', '{"first_name":"Cara","surname":"Captain"}'),
-  ('00000000-0000-0000-0000-0000000000b1', 'p1@test.dev',  '{"first_name":"Pat","surname":"One"}'),
-  ('00000000-0000-0000-0000-0000000000b2', 'p2@test.dev',  '{"first_name":"Pip","surname":"Two"}'),
-  ('00000000-0000-0000-0000-0000000000b3', 'p3@test.dev',  '{"first_name":"Pam","surname":"Three"}'),
-  ('00000000-0000-0000-0000-0000000000b4', 'p4@test.dev',  '{"first_name":"Pez","surname":"Four"}'),
-  ('00000000-0000-0000-0000-0000000000b5', 'p5@test.dev',  '{"first_name":"Poe","surname":"Five"}'),
-  ('00000000-0000-0000-0000-0000000000c1', 'out@test.dev', '{"first_name":"Oscar","surname":"Outsider"}');
+  ('00000000-0000-0000-0000-0000000000a1', 'cap@test.dev', '{"gender":"male","first_name":"Cara","surname":"Captain"}'),
+  ('00000000-0000-0000-0000-0000000000b1', 'p1@test.dev',  '{"gender":"male","first_name":"Pat","surname":"One"}'),
+  ('00000000-0000-0000-0000-0000000000b2', 'p2@test.dev',  '{"gender":"male","first_name":"Pip","surname":"Two"}'),
+  ('00000000-0000-0000-0000-0000000000b3', 'p3@test.dev',  '{"gender":"male","first_name":"Pam","surname":"Three"}'),
+  ('00000000-0000-0000-0000-0000000000b4', 'p4@test.dev',  '{"gender":"male","first_name":"Pez","surname":"Four"}'),
+  ('00000000-0000-0000-0000-0000000000b5', 'p5@test.dev',  '{"gender":"male","first_name":"Poe","surname":"Five"}'),
+  ('00000000-0000-0000-0000-0000000000c1', 'out@test.dev', '{"gender":"male","first_name":"Oscar","surname":"Outsider"}');
 
 insert into public.clubs (id, name, join_code) overriding system value values
   (9001, 'Club A', 'AAAAAA'), (9002, 'Club B', 'BBBBBB');

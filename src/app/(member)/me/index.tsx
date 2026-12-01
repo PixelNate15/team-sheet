@@ -24,12 +24,12 @@ import { space, useTheme } from '@/theme';
 export default function Me() {
   const { c } = useTheme();
   const qc = useQueryClient();
-  const { me, club, membership, userId, canCaptain, isAdmin, signOut, refreshMe } = useSignedIn();
+  const { me, club, membership, userId, canCaptain, isAdmin, signOut, refreshMe, myTeams } = useSignedIn();
   const injury = useMyInjury();
   const partners = useQuery({ queryKey: ['partnerStats', userId], queryFn: () => fetchPartnerStats(userId) });
   const fees = useQuery({ queryKey: ['myFees'], queryFn: fetchMyFees });
   const unpaid = (fees.data ?? []).filter((f) => !f.paid).reduce((n, f) => n + f.fee_pence, 0);
-  const squad = me.squads.find((s) => s.id === me.mySquadId);
+  const captainOf = me.squads.filter((s) => s.captain_id === userId);
 
   const patch = useMutation({
     mutationFn: (p: Parameters<typeof updateProfile>[1]) => updateProfile(userId, p),
@@ -88,11 +88,13 @@ export default function Me() {
             </Text>
             <Text variant="small" color="textMuted">
               {club.name}
-              {squad ? ` · ${squad.name}` : ''}
+              {myTeams.length ? ` · ${myTeams.map((s) => s.name).join(' · ')}` : ''}
             </Text>
-            <View style={{ flexDirection: 'row', gap: space.xs }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
               {isAdmin ? <Chip label="Admin" tone="accent" /> : null}
-              {me.squads.some((s) => s.captain_id === userId) ? <Chip label="Captain" tone="success" /> : null}
+              {captainOf.map((s) => (
+                <Chip key={s.id} label={myTeams.length > 1 || captainOf.length > 1 ? `Captain · ${s.name}` : 'Captain'} tone="success" />
+              ))}
             </View>
           </View>
           <Text variant="smallBold" color="accent">

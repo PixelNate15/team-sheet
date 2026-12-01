@@ -7,10 +7,10 @@ select plan(13);
 
 -- ------------------------------------------------------------------ test data
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-000000000da1', 'tr-cap1@test.dev',  '{"first_name":"Cleo","surname":"First"}'),
-  ('00000000-0000-0000-0000-000000000db1', 'tr-cap2@test.dev',  '{"first_name":"Bea","surname":"Below"}'),
-  ('00000000-0000-0000-0000-000000000db2', 'tr-p2@test.dev',    '{"first_name":"Bo","surname":"Below"}'),
-  ('00000000-0000-0000-0000-000000000dc1', 'tr-admin@test.dev', '{"first_name":"Ada","surname":"Admin"}');
+  ('00000000-0000-0000-0000-000000000da1', 'tr-cap1@test.dev',  '{"gender":"male","first_name":"Cleo","surname":"First"}'),
+  ('00000000-0000-0000-0000-000000000db1', 'tr-cap2@test.dev',  '{"gender":"male","first_name":"Bea","surname":"Below"}'),
+  ('00000000-0000-0000-0000-000000000db2', 'tr-p2@test.dev',    '{"gender":"male","first_name":"Bo","surname":"Below"}'),
+  ('00000000-0000-0000-0000-000000000dc1', 'tr-admin@test.dev', '{"gender":"male","first_name":"Ada","surname":"Admin"}');
 insert into public.clubs (id, name, join_code) overriding system value values (9971, 'Rules Club', 'RULES1');
 insert into public.club_members (club_id, user_id, role) values
   (9971, '00000000-0000-0000-0000-000000000da1', 'member'),

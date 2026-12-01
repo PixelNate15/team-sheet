@@ -8,12 +8,12 @@ select plan(17);
 -- ------------------------------------------------------------------ test data
 -- Club with a 1st team (captain + 2 players) and a 2nd team (3 players).
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-0000000008a1', 'pu-cap@test.dev', '{"first_name":"Cass","surname":"Captain"}'),
-  ('00000000-0000-0000-0000-0000000008a2', 'pu-a2@test.dev',  '{"first_name":"Ash","surname":"Two"}'),
-  ('00000000-0000-0000-0000-0000000008a3', 'pu-a3@test.dev',  '{"first_name":"Avi","surname":"Three"}'),
-  ('00000000-0000-0000-0000-0000000008b1', 'pu-b1@test.dev',  '{"first_name":"Bea","surname":"Below"}'),
-  ('00000000-0000-0000-0000-0000000008b2', 'pu-b2@test.dev',  '{"first_name":"Bo","surname":"Below"}'),
-  ('00000000-0000-0000-0000-0000000008b3', 'pu-b3@test.dev',  '{"first_name":"Bex","surname":"Below"}');
+  ('00000000-0000-0000-0000-0000000008a1', 'pu-cap@test.dev', '{"gender":"male","first_name":"Cass","surname":"Captain"}'),
+  ('00000000-0000-0000-0000-0000000008a2', 'pu-a2@test.dev',  '{"gender":"male","first_name":"Ash","surname":"Two"}'),
+  ('00000000-0000-0000-0000-0000000008a3', 'pu-a3@test.dev',  '{"gender":"male","first_name":"Avi","surname":"Three"}'),
+  ('00000000-0000-0000-0000-0000000008b1', 'pu-b1@test.dev',  '{"gender":"male","first_name":"Bea","surname":"Below"}'),
+  ('00000000-0000-0000-0000-0000000008b2', 'pu-b2@test.dev',  '{"gender":"male","first_name":"Bo","surname":"Below"}'),
+  ('00000000-0000-0000-0000-0000000008b3', 'pu-b3@test.dev',  '{"gender":"male","first_name":"Bex","surname":"Below"}');
 insert into public.clubs (id, name, join_code) overriding system value values (9811, 'Play Up Club', 'PLAYUP');
 insert into public.club_members (club_id, user_id, role) values
   (9811, '00000000-0000-0000-0000-0000000008a1', 'member'),
@@ -92,7 +92,7 @@ select lives_ok($$ select public.borrow_player(9824, '00000000-0000-0000-0000-00
 -- Only from lower teams, only by the right captain.
 select tests.login('00000000-0000-0000-0000-0000000008b1');
 select throws_ok($$ select public.borrow_player(9825, '00000000-0000-0000-0000-0000000008a2') $$, 'P0001',
-  'You can only borrow players from a lower team', 'a lower team cannot borrow from a higher one');
+  'You can only borrow players from a lower team of the same type', 'a lower team cannot borrow from a higher one');
 select throws_ok($$ select public.borrow_player(9821, '00000000-0000-0000-0000-0000000008b2') $$, 'P0001', null,
   'only the team''s captain can borrow for it');
 

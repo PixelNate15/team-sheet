@@ -8,13 +8,13 @@ select plan(38);
 
 -- ------------------------------------------------------------------ test data
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-0000000009a1', 'b3-cap@test.dev', '{"first_name":"Coco","surname":"Captain"}'),
-  ('00000000-0000-0000-0000-0000000009b1', 'b3-p1@test.dev',  '{"first_name":"Pete","surname":"One"}'),
-  ('00000000-0000-0000-0000-0000000009b2', 'b3-p2@test.dev',  '{"first_name":"Polly","surname":"Two"}'),
-  ('00000000-0000-0000-0000-0000000009b3', 'b3-p3@test.dev',  '{"first_name":"Prem","surname":"Three"}'),
-  ('00000000-0000-0000-0000-0000000009b4', 'b3-p4@test.dev',  '{"first_name":"Pax","surname":"Four"}'),
-  ('00000000-0000-0000-0000-0000000009b5', 'b3-p5@test.dev',  '{"first_name":"Pim","surname":"Five"}'),
-  ('00000000-0000-0000-0000-0000000009c1', 'b3-out@test.dev', '{"first_name":"Ola","surname":"Out"}');
+  ('00000000-0000-0000-0000-0000000009a1', 'b3-cap@test.dev', '{"gender":"male","first_name":"Coco","surname":"Captain"}'),
+  ('00000000-0000-0000-0000-0000000009b1', 'b3-p1@test.dev',  '{"gender":"male","first_name":"Pete","surname":"One"}'),
+  ('00000000-0000-0000-0000-0000000009b2', 'b3-p2@test.dev',  '{"gender":"male","first_name":"Polly","surname":"Two"}'),
+  ('00000000-0000-0000-0000-0000000009b3', 'b3-p3@test.dev',  '{"gender":"male","first_name":"Prem","surname":"Three"}'),
+  ('00000000-0000-0000-0000-0000000009b4', 'b3-p4@test.dev',  '{"gender":"male","first_name":"Pax","surname":"Four"}'),
+  ('00000000-0000-0000-0000-0000000009b5', 'b3-p5@test.dev',  '{"gender":"male","first_name":"Pim","surname":"Five"}'),
+  ('00000000-0000-0000-0000-0000000009c1', 'b3-out@test.dev', '{"gender":"male","first_name":"Ola","surname":"Out"}');
 insert into public.clubs (id, name, join_code) overriding system value values (9901, 'Batch Three Club', 'BATCH3'), (9902, 'Other Club', 'OTHER3');
 insert into public.club_members (club_id, user_id, role) values
   (9901, '00000000-0000-0000-0000-0000000009a1', 'admin'),

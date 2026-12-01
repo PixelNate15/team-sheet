@@ -120,6 +120,7 @@ function FixtureForm({
   const squadId = fixtureSquadId ?? activeSquad?.id ?? null;
 
   const squad = me.squads.find((s) => s.id === squadId);
+  const isMixed = squad?.team_type === 'mixed';
   // New fixtures start with the squad's usual match fee.
   const [form, setForm] = useState<FormState>(() =>
     isNew && squad?.default_match_fee_pence ? { ...initialForm, fee: formatPence(squad.default_match_fee_pence).slice(1) } : initialForm,
@@ -153,7 +154,7 @@ function FixtureForm({
     const status = new Map((replies.data ?? []).map((r) => [r.user_id, r]));
     // The team's own players, anyone borrowed for this fixture, and anyone already picked.
     const list = (players.data ?? []).filter(
-      (p) => p.squad_id === squadId || slots.includes(p.user_id) || !!status.get(p.user_id)?.borrowed_from,
+      (p) => (squadId != null && p.squad_ids.includes(squadId)) || slots.includes(p.user_id) || !!status.get(p.user_id)?.borrowed_from,
     );
     const rank = { in: 0, injured: 1, waiting: 2, out: 3 } as const;
     return list
@@ -171,11 +172,13 @@ function FixtureForm({
               : r?.is_available === false
                 ? 'out'
                 : 'waiting';
-        const note = r?.borrowed_from ? `Playing up from ${r.borrowed_from}` : (r?.reason ?? null);
+        // In a mixed team, show who's a man or a woman so pairs are easy to make.
+        const genderNote = isMixed && p.gender ? (p.gender === 'male' ? 'Man' : 'Woman') : null;
+        const note = r?.borrowed_from ? `Playing up from ${r.borrowed_from}` : (r?.reason ?? genderNote);
         return { user_id: p.user_id, first_name: p.first_name, surname: p.surname, form: p.form, status: st, note };
       })
       .sort((a, b) => (rank[a.status ?? 'waiting'] - rank[b.status ?? 'waiting']) || (b.form ?? -1) - (a.form ?? -1));
-  }, [players.data, replies.data, squadId, slots, isNew]);
+  }, [players.data, replies.data, squadId, slots, isNew, isMixed]);
 
   const save = useMutation({
     mutationFn: (v: { leaguePosition: number | null }) =>

@@ -21,18 +21,20 @@ export default function Squad() {
   const refresh = useRefreshAll();
   const q = useQuery({ queryKey: ['clubPlayers'], queryFn: fetchClubPlayers });
 
-  const players = (q.data ?? []).filter((p) => p.squad_id === activeSquad?.id);
-  const lower = me.squads.filter((s) => activeSquad && s.ranking > activeSquad.ranking).sort((a, b) => a.ranking - b.ranking)[0];
+  const players = (q.data ?? []).filter((p) => activeSquad && p.squad_ids.includes(activeSquad.id));
+  const lower = me.squads
+    .filter((s) => activeSquad && s.team_type === activeSquad.team_type && s.ranking > activeSquad.ranking)
+    .sort((a, b) => a.ranking - b.ranking)[0];
 
   async function moveDown(p: ClubPlayer) {
     if (p.user_id === userId) {
       Alert.alert('That’s you', 'You can’t move yourself out of your own squad.');
       return;
     }
-    const where = lower ? `to ${lower.name}` : 'out of the squad (there’s no lower team)';
+    const where = lower ? `to ${lower.name}` : 'out of the squad (there’s no lower team of this type)';
     if (!(await confirm(`Move ${fullName(p)}?`, `They’ll be moved ${where}.`, 'Move', false))) return;
     try {
-      await movePlayerDown(p.user_id);
+      await movePlayerDown(p.user_id, activeSquad!.id);
       await refresh();
     } catch (e) {
       Alert.alert('Couldn’t move player', errorMessage(e));

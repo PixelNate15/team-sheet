@@ -1,27 +1,51 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar, EmptyState, IconBubble, ListRow, SectionHeader, Skeleton } from '@/components/Bits';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { DateBlock } from '@/components/FixtureCard';
+import { GenderField } from '@/components/GenderField';
 import { Hero } from '@/components/Hero';
+import { PlayerTeamSwitcher } from '@/components/PlayerTeamSwitcher';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { fetchMessages, fetchMyFees, fetchPendingSubmissions } from '@/lib/api';
+import { fetchMessages, fetchMyFees, fetchPendingSubmissions, updateProfile } from '@/lib/api';
 import { useSignedIn } from '@/lib/auth';
 import { hasUnread } from '@/lib/chat-read';
 import { daysUntil, formatPence, fullDate, longDate, relativeDay, shortTime } from '@/lib/format';
 import { feedbackToGive } from '@/lib/feedback';
 import { useGroupedResults, useMyFixtures, useMyInjury, useRefreshAll, useSetAvailability } from '@/lib/hooks';
-import type { MyFixture } from '@/lib/types';
+import { errorMessage } from '@/lib/errors';
+import type { Gender, MyFixture } from '@/lib/types';
 import { radius, space, useTheme } from '@/theme';
+
+/** Asked once, for players who joined before gender was recorded. */
+function AskGender() {
+  const { userId, refreshMe } = useSignedIn();
+  const save = useMutation({
+    mutationFn: (gender: Gender) => updateProfile(userId, { gender }),
+    onSuccess: () => refreshMe(),
+    onError: (e) => Alert.alert('Couldn’t save', errorMessage(e)),
+  });
+  return (
+    <Card>
+      <View style={{ gap: space.sm }}>
+        <Text variant="bodyBold">Do you play as a man or a woman?</Text>
+        <Text variant="small" color="textMuted">
+          Your captain needs this to add you to men’s, ladies’ or mixed teams. You can change it later under Me.
+        </Text>
+        <GenderField value={save.variables ?? null} onChange={(g) => save.mutate(g)} />
+      </View>
+    </Card>
+  );
+}
 
 export default function Home() {
   const { c } = useTheme();
-  const { me, club, canCaptain } = useSignedIn();
+  const { me, club, canCaptain, myTeams } = useSignedIn();
   const fixtures = useMyFixtures();
   const results = useGroupedResults();
   const injury = useMyInjury();
@@ -67,6 +91,10 @@ export default function Home() {
         </Pressable>
       </View>
 
+      {!me.profile.gender ? <AskGender /> : null}
+
+      <PlayerTeamSwitcher />
+
       {injury.data ? (
         <Card tone="soft" onPress={() => router.push('/injury')} style={{ backgroundColor: c.warningSoft }}>
           <ListRow
@@ -78,7 +106,7 @@ export default function Home() {
         </Card>
       ) : null}
 
-      {!me.mySquadId ? (
+      {myTeams.length === 0 ? (
         <EmptyState
           icon="people-outline"
           title="You’re not in a team yet"

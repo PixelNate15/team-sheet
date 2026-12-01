@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { Chip, EmptyState, ErrorState, Skeleton } from '@/components/Bits';
 import { Card } from '@/components/Card';
 import { DateBlock } from '@/components/FixtureCard';
+import { PlayerTeamSwitcher } from '@/components/PlayerTeamSwitcher';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { fullDate } from '@/lib/format';
@@ -17,11 +18,14 @@ export default function Results() {
   const q = useGroupedResults();
   const refresh = useRefreshAll();
 
-  const played = q.data?.length ?? 0;
-  const won = q.data?.filter((r) => r.did_win).length ?? 0;
+  // Rubbers for the team the player tabs are showing.
+  const rubbers = q.groups.flatMap((g) => g.rubbers);
+  const played = rubbers.length;
+  const won = rubbers.filter((r) => r.did_win).length;
 
   return (
     <Screen onRefresh={refresh}>
+      <PlayerTeamSwitcher />
       {played > 0 ? (
         <Card tone="soft">
           <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>

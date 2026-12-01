@@ -15,6 +15,7 @@ import { Appearance } from 'react-native';
 
 import { fetchMe, type Me } from './api';
 import { completeAuthLink } from './auth-links';
+import { myTeams } from './teams';
 import { supabase } from './supabase';
 import type { Squad } from './types';
 
@@ -32,6 +33,11 @@ interface AuthState {
   canCaptain: boolean;
   activeSquad: Squad | null;
   setActiveSquadId: (id: number) => void;
+  /** The teams this user plays in (a men's/ladies' team and/or a mixed team). */
+  myTeams: Squad[];
+  /** Which of their own teams the player tabs show. */
+  playerTeam: Squad | null;
+  setPlayerTeamId: (id: number) => void;
   refreshMe: () => Promise<unknown>;
   signOut: () => Promise<void>;
   /** Outcome of the last email link (sign-up confirmation or password reset), once handled. */
@@ -44,18 +50,30 @@ interface AuthState {
 const AuthContext = createContext<AuthState | null>(null);
 
 const ACTIVE_SQUAD_KEY = 'activeSquadId';
+const PLAYER_TEAM_KEY = 'playerTeamId';
+
+function readStoredId(key: string): number | null {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? Number(v) : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeId(key: string, id: number) {
+  try {
+    localStorage.setItem(key, String(id));
+  } catch {
+    // per-device convenience only
+  }
+}
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const queryClient = useQueryClient();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
-  const [activeSquadId, setActiveSquadIdState] = useState<number | null>(() => {
-    try {
-      const v = localStorage.getItem(ACTIVE_SQUAD_KEY);
-      return v ? Number(v) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [activeSquadId, setActiveSquadIdState] = useState<number | null>(() => readStoredId(ACTIVE_SQUAD_KEY));
+  const [playerTeamId, setPlayerTeamIdState] = useState<number | null>(() => readStoredId(PLAYER_TEAM_KEY));
 
   // Email links are handled here, as soon as the app opens, rather than only on
   // the auth-callback screen: Expo Go can open a fresh copy of the app from a
@@ -110,17 +128,20 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const activeSquad =
     managedSquads.find((s) => s.id === activeSquadId) ??
-    managedSquads.find((s) => s.id === me?.mySquadId) ??
+    managedSquads.find((s) => me?.mySquadIds.includes(s.id)) ??
     managedSquads[0] ??
     null;
 
   const setActiveSquadId = useCallback((id: number) => {
     setActiveSquadIdState(id);
-    try {
-      localStorage.setItem(ACTIVE_SQUAD_KEY, String(id));
-    } catch {
-      // per-device convenience only
-    }
+    storeId(ACTIVE_SQUAD_KEY, id);
+  }, []);
+
+  const teams = useMemo(() => (me ? myTeams(me.squads, me.mySquadIds) : []), [me]);
+  const playerTeam = teams.find((s) => s.id === playerTeamId) ?? teams[0] ?? null;
+  const setPlayerTeamId = useCallback((id: number) => {
+    setPlayerTeamIdState(id);
+    storeId(PLAYER_TEAM_KEY, id);
   }, []);
 
   const signOut = useCallback(async () => {
@@ -139,6 +160,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
     canCaptain: managedSquads.length > 0,
     activeSquad,
     setActiveSquadId,
+    myTeams: teams,
+    playerTeam,
+    setPlayerTeamId,
     refreshMe: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
     signOut,
     authLink,
@@ -165,10 +189,10 @@ type SignedIn = AuthState & {
 const EMPTY_CLUB = { id: 0, name: '', join_code: '' };
 const EMPTY_MEMBERSHIP: NonNullable<Me['membership']> = { club_id: 0, role: 'member', club: EMPTY_CLUB };
 const EMPTY_ME: Me = {
-  profile: { id: '', first_name: '', surname: '', theme: 'system', expo_push_token: null, notifications_enabled: false, avatar_path: null },
+  profile: { id: '', first_name: '', surname: '', theme: 'system', expo_push_token: null, notifications_enabled: false, avatar_path: null, gender: null },
   membership: EMPTY_MEMBERSHIP,
   squads: [],
-  mySquadId: null,
+  mySquadIds: [],
 };
 
 /**

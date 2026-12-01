@@ -7,8 +7,8 @@ select plan(9);
 
 -- ------------------------------------------------------------------ test data
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-000000000ca1', 'cr-admin@test.dev', '{"first_name":"Rita","surname":"Retain"}'),
-  ('00000000-0000-0000-0000-000000000cb1', 'cr-p1@test.dev',    '{"first_name":"Pat","surname":"Purge"}');
+  ('00000000-0000-0000-0000-000000000ca1', 'cr-admin@test.dev', '{"gender":"male","first_name":"Rita","surname":"Retain"}'),
+  ('00000000-0000-0000-0000-000000000cb1', 'cr-p1@test.dev',    '{"gender":"male","first_name":"Pat","surname":"Purge"}');
 insert into public.clubs (id, name, join_code) overriding system value values (9951, 'Retention Club', 'RETAIN');
 insert into public.club_members (club_id, user_id, role) values
   (9951, '00000000-0000-0000-0000-000000000ca1', 'admin'),

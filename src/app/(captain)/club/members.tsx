@@ -7,6 +7,7 @@ import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { adminSetPlayerSquad, fetchClubPlayers, removeMember, setMemberRole } from '@/lib/api';
+import { genderFits, teamSlot, type TeamSlot } from '@/lib/teams';
 import { useSignedIn } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
 import { fullName } from '@/lib/format';
@@ -30,17 +31,27 @@ export default function Members() {
     }
   }
 
-  function chooseSquad(p: ClubPlayer) {
-    showSheet(`Team for ${p.first_name}`, [
-      ...me.squads.map((s) => ({ text: s.name, onPress: () => run(() => adminSetPlayerSquad(p.user_id, s.id)) })),
-      { text: 'No team', destructive: true, onPress: () => run(() => adminSetPlayerSquad(p.user_id, null)) },
-    ]);
+  // A player can be in one men's or ladies' team and one mixed team, so each is chosen separately.
+  function chooseSquad(p: ClubPlayer, slot: TeamSlot) {
+    const teams = me.squads.filter((s) => teamSlot(s.team_type) === slot && genderFits(p.gender, s.team_type));
+    const current = slot === 'mixed' ? p.mixed_squad_id : p.level_squad_id;
+    showSheet(
+      `${slot === 'mixed' ? 'Mixed team' : 'Men’s or ladies’ team'} for ${p.first_name}`,
+      [
+        ...teams.map((s) => ({ text: s.name, onPress: () => run(() => adminSetPlayerSquad(p.user_id, s.id)) })),
+        ...(current
+          ? [{ text: 'No team', destructive: true, onPress: () => run(() => adminSetPlayerSquad(p.user_id, null, slot)) }]
+          : []),
+      ],
+      p.gender ? undefined : `${p.first_name} hasn’t said whether they play as a man or a woman yet, so can’t join a team.`,
+    );
   }
 
   function actions(p: ClubPlayer) {
     const self = p.user_id === userId;
     showSheet(fullName(p), [
-      { text: 'Change team', onPress: () => chooseSquad(p) },
+      { text: 'Men’s or ladies’ team', onPress: () => chooseSquad(p, 'level') },
+      { text: 'Mixed team', onPress: () => chooseSquad(p, 'mixed') },
       ...(self
         ? []
         : [

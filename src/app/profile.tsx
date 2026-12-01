@@ -6,6 +6,7 @@ import { Alert, View } from 'react-native';
 import { Avatar } from '@/components/Bits';
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/Field';
+import { GenderField } from '@/components/GenderField';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { removeAvatar, updateProfile, uploadAvatar } from '@/lib/api';
@@ -20,6 +21,7 @@ export default function ProfileScreen() {
   const { me, userId, session, refreshMe } = useSignedIn();
   const [first, setFirst] = useState(me.profile.first_name);
   const [surname, setSurname] = useState(me.profile.surname);
+  const [gender, setGender] = useState(me.profile.gender);
   const [error, setError] = useState<string | null>(null);
   const qc = useQueryClient();
 
@@ -36,7 +38,7 @@ export default function ProfileScreen() {
   });
 
   const save = useMutation({
-    mutationFn: () => updateProfile(userId, { first_name: first.trim(), surname: surname.trim() }),
+    mutationFn: () => updateProfile(userId, { first_name: first.trim(), surname: surname.trim(), gender }),
     onSuccess: async () => {
       await refreshMe();
       router.back();
@@ -84,6 +86,7 @@ export default function ProfileScreen() {
       </View>
       <TextField label="First name" value={first} onChangeText={setFirst} autoComplete="given-name" />
       <TextField label="Surname" value={surname} onChangeText={setSurname} autoComplete="family-name" error={error} />
+      <GenderField value={gender} onChange={setGender} />
       <Text variant="small" color="textMuted">
         Signed in as {session?.user.email}
       </Text>

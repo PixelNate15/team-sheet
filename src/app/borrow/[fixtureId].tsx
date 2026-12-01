@@ -61,7 +61,7 @@ export default function BorrowPlayer() {
                 {rows
                   .filter((r) => r.squad_name === g)
                   .map((r) => {
-                    const blocked = r.limit_reached || r.injured;
+                    const blocked = r.limit_reached || r.injured || !!r.playing_elsewhere;
                     return (
                       <View key={r.user_id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                         <Avatar userId={r.user_id} first={r.first_name} surname={r.surname} size={40} />
@@ -77,6 +77,8 @@ export default function BorrowPlayer() {
                           <Chip label="Borrowed" tone="success" icon="checkmark" />
                         ) : r.injured ? (
                           <Chip label="Injured" tone="danger" />
+                        ) : r.playing_elsewhere ? (
+                          <Chip label={`Playing for ${r.playing_elsewhere}`} tone="neutral" />
                         ) : r.limit_reached ? (
                           <Chip label="Limit reached" tone="neutral" />
                         ) : (
