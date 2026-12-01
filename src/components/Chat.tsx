@@ -157,7 +157,8 @@ export function Chat({ fixtureId = null, canPostNotice }: { fixtureId?: number |
         }
         ListEmptyComponent={
           <EmptyState icon="chatbubbles-outline" title="No messages yet"
-            message={fixtureId == null ? 'Chat with everyone in the club.' : 'Sort out lifts, kit or timings with the team here.'} />
+            message={fixtureId == null ? 'Chat with everyone in the club. Messages are cleared after 30 days.'
+              : 'Sort out lifts, kit or timings with the team here. This chat is cleared 5 days after the match.'} />
         }
         renderItem={({ item: m }) => {
           const mine = m.user_id === userId;
