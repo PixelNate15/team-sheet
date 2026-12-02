@@ -87,14 +87,16 @@ function RootNavigator() {
   const { c } = useTheme();
   const signedIn = !!session;
   const inClub = !!me?.membership;
+  // A password-reset link has signed the player in: until they choose a new
+  // password, "Choose a new password" is the only screen on offer, so the app
+  // can't land on Home instead. (A one-off router.replace here was lost when
+  // the navigator remounted after sign-in.) reset-password clears this.
+  const recovering = signedIn && !!authLink?.recovery;
 
-  // Email links: once a reset link has signed the player in, go to "Choose a new
-  // password"; if a link failed, show why (auth-callback shows the message).
+  // Email links that failed: show why (auth-callback shows the message).
   useEffect(() => {
-    if (isLoading || !authLink) return;
-    if (authLink.recovery && session) router.replace('/reset-password');
-    else if (authLink.error) router.replace('/auth-callback');
-  }, [authLink, session, isLoading]);
+    if (!isLoading && authLink?.error) router.replace('/auth-callback');
+  }, [authLink, isLoading]);
 
   useEffect(() => {
     if (!isLoading) SplashScreen.hideAsync();
@@ -133,7 +135,7 @@ function RootNavigator() {
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}>
-      <Stack.Protected guard={signedIn && inClub}>
+      <Stack.Protected guard={signedIn && inClub && !recovering}>
         <Stack.Screen name="(member)" />
         <Stack.Screen name="fixture/[id]" options={{ ...header, title: 'Fixture' }} />
         <Stack.Screen name="result/[fixtureId]" options={{ ...header, title: 'Result' }} />
@@ -167,7 +169,7 @@ function RootNavigator() {
         </Stack.Protected>
       </Stack.Protected>
 
-      <Stack.Protected guard={signedIn && !inClub}>
+      <Stack.Protected guard={signedIn && !inClub && !recovering}>
         <Stack.Screen name="onboarding" />
       </Stack.Protected>
 
