@@ -1,0 +1,117 @@
+/* Team Sheet store pages: PixelNate159 Software "Terracotta" brand. */
+:root {
+  color-scheme: light;
+  --pn-canvas: #FAF1E3;
+  --pn-surface: #FFFAF2;
+  --pn-ink: #30231F;
+  --pn-muted: #6F554A;
+  --pn-primary: #A93C28;
+  --pn-on-primary: #FFFFFF;
+  --pn-focus: #2E624F;
+  --pn-border: #DAC7B6;
+  --pn-danger: #9D2925;
+  --pn-tile: #F6DBC9;
+  --pn-font-body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  --pn-font-display: "DM Serif Display", Georgia, serif;
+  --pn-radius: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --pn-canvas: #211916;
+    --pn-surface: #2C221E;
+    --pn-ink: #F8EBDB;
+    --pn-muted: #CDB5A4;
+    --pn-primary: #E99578;
+    --pn-on-primary: #2D130B;
+    --pn-focus: #ABCDB6;
+    --pn-border: #584437;
+    --pn-danger: #FFAA9D;
+    --pn-tile: #412D27;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--pn-canvas);
+  color: var(--pn-ink);
+  font: 400 17px/1.6 var(--pn-font-body);
+}
+
+.wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+
+header.site {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 32px;
+}
+header.site a { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.tile {
+  width: 44px; height: 44px; border-radius: 12px; flex: none;
+  display: grid; place-items: center;
+  background: var(--pn-tile); color: var(--pn-primary);
+}
+.tile svg { width: 30px; height: 30px; }
+.brand { font: 400 22px/1.2 var(--pn-font-display); }
+
+h1, h2 { font-family: var(--pn-font-display); font-weight: 400; line-height: 1.2; }
+h1 { font-size: 36px; margin: 0 0 8px; }
+h2 { font-size: 24px; margin: 32px 0 8px; }
+h3 { font-size: 17px; font-weight: 700; margin: 20px 0 4px; }
+p, ul, ol { margin: 0 0 12px; }
+li { margin-bottom: 6px; }
+.lede { color: var(--pn-muted); font-size: 19px; }
+.muted { color: var(--pn-muted); }
+small, .small { font-size: 14px; }
+
+a { color: var(--pn-primary); text-underline-offset: 3px; }
+a:focus-visible, .button:focus-visible {
+  outline: 3px solid var(--pn-focus); outline-offset: 2px; border-radius: 4px;
+}
+
+.card {
+  background: var(--pn-surface);
+  border: 1px solid var(--pn-border);
+  border-radius: var(--pn-radius);
+  padding: 20px;
+  margin: 16px 0;
+}
+.card > :last-child { margin-bottom: 0; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 10px 20px;
+  border-radius: var(--pn-radius);
+  background: var(--pn-primary); color: var(--pn-on-primary);
+  font-weight: 700; text-decoration: none;
+}
+
+.links { display: grid; gap: 12px; padding: 0; list-style: none; }
+.links a {
+  display: block; padding: 16px 20px; min-height: 44px;
+  background: var(--pn-surface); border: 1px solid var(--pn-border);
+  border-radius: var(--pn-radius); text-decoration: none; color: var(--pn-ink);
+}
+.links a strong { display: block; color: var(--pn-primary); }
+.links a span { color: var(--pn-muted); font-size: 15px; }
+
+.table { width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 8px; border-bottom: 1px solid var(--pn-border); }
+th { font-weight: 700; }
+
+.warn { border-color: var(--pn-danger); }
+.warn strong { color: var(--pn-danger); }
+
+footer.site {
+  margin-top: 48px; padding-top: 20px;
+  border-top: 1px solid var(--pn-border);
+  display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
+  color: var(--pn-muted); font-size: 14px;
+}
+footer.site .studio { display: flex; align-items: center; gap: 8px; margin-right: auto; }
+footer.site .studio svg { width: 22px; height: 22px; color: var(--pn-primary); }
