@@ -16,6 +16,7 @@ import { authRedirectUrl } from '@/lib/auth-links';
 import { PRIVACY_POLICY_URL } from '@/lib/config';
 import { errorMessage } from '@/lib/errors';
 import { newPassword } from '@/lib/password';
+import type { Gender } from '@/lib/types';
 import { supabase } from '@/lib/supabase';
 import { radius, space, useTheme } from '@/theme';
 
@@ -31,7 +32,7 @@ const schema = z
   .object({
     firstName: name,
     surname: name,
-    gender: z.enum(['male', 'female'], { message: 'Choose man or woman' }),
+    gender: z.enum(['male', 'female', 'either'], { message: 'Choose which team you’ll be playing for' }),
     email: z.string().trim().email('Enter a valid email address'),
     password: newPassword,
     confirm: z.string(),
@@ -47,7 +48,7 @@ export default function SignUp() {
   const [form, setForm] = useState<{
     firstName: string;
     surname: string;
-    gender: 'male' | 'female' | null;
+    gender: Gender | null;
     email: string;
     password: string;
     confirm: string;

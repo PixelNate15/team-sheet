@@ -28,6 +28,7 @@ import { useSignedIn } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
 import { formatForm, formatPence, parsePounds, shortTime, toIsoDate } from '@/lib/format';
 import { leaguePositionFor } from '@/lib/league';
+import { playingForLabel } from '@/lib/teams';
 import { venueFor } from '@/lib/venues';
 import { useRefreshAll } from '@/lib/hooks';
 import { radius, space, useTheme } from '@/theme';
@@ -172,8 +173,8 @@ function FixtureForm({
               : r?.is_available === false
                 ? 'out'
                 : 'waiting';
-        // In a mixed team, show who's a man or a woman so pairs are easy to make.
-        const genderNote = isMixed && p.gender ? (p.gender === 'male' ? 'Man' : 'Woman') : null;
+        // In a mixed team, show who plays for men's, ladies' or either, so pairs are easy to make.
+        const genderNote = isMixed ? playingForLabel(p.gender) : null;
         const note = r?.borrowed_from ? `Playing up from ${r.borrowed_from}` : (r?.reason ?? genderNote);
         return { user_id: p.user_id, first_name: p.first_name, surname: p.surname, form: p.form, status: st, note };
       })

@@ -1,4 +1,4 @@
-import type { Squad, TeamType } from './types';
+import type { Gender, Squad, TeamType } from './types';
 
 /** Men's and ladies' teams share the "level" slot: a player is in at most one level team and one mixed team. */
 export type TeamSlot = 'level' | 'mixed';
@@ -13,10 +13,24 @@ export const TEAM_TYPES: { value: TeamType; label: string }[] = [
   { value: 'mixed', label: 'Mixed' },
 ];
 
-/** Can a player of this gender be in this type of team? Players who haven't said can't be added yet. */
-export function genderFits(gender: 'male' | 'female' | null, type: TeamType): boolean {
+/** "Playing for" choices, as shown to players. */
+export const PLAYING_FOR: { value: Gender; label: string; short: string }[] = [
+  { value: 'male', label: 'Men’s team', short: 'Men’s' },
+  { value: 'female', label: 'Ladies’ team', short: 'Ladies’' },
+  { value: 'either', label: 'Either', short: 'Either' },
+];
+
+export const playingForLabel = (g: Gender | null) => PLAYING_FOR.find((o) => o.value === g)?.short ?? null;
+
+/** Can a player be in this type of team? Players who haven't said can't be added yet. */
+export function genderFits(gender: Gender | null, type: TeamType): boolean {
   if (!gender) return false;
-  return type === 'mixed' || (type === 'mens' && gender === 'male') || (type === 'ladies' && gender === 'female');
+  return type === 'mixed' || gender === 'either' || (type === 'mens' && gender === 'male') || (type === 'ladies' && gender === 'female');
+}
+
+/** Can two players be a mixed pair? Only two men's or two ladies' players together is refused. */
+export function mixedPairOk(a: Gender | null, b: Gender | null): boolean {
+  return !(a !== null && a !== 'either' && a === b);
 }
 
 /** The player's own teams, men's/ladies' first. */

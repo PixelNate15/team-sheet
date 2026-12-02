@@ -43,7 +43,7 @@ export default function Members() {
           ? [{ text: 'No team', destructive: true, onPress: () => run(() => adminSetPlayerSquad(p.user_id, null, slot)) }]
           : []),
       ],
-      p.gender ? undefined : `${p.first_name} hasn’t said whether they play as a man or a woman yet, so can’t join a team.`,
+      p.gender ? undefined : `${p.first_name} hasn’t said which team they’ll be playing for (men’s, ladies’ or either) yet, so can’t join a team.`,
     );
   }
 

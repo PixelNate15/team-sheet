@@ -57,7 +57,7 @@ export default function CreateClub() {
       return;
     }
     if (!gender) {
-      setGenderError('Choose man or woman');
+      setGenderError('Choose which team you’ll be playing for');
       return;
     }
     setGenderError(null);

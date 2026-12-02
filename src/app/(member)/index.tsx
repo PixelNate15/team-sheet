@@ -33,9 +33,9 @@ function AskGender() {
   return (
     <Card>
       <View style={{ gap: space.sm }}>
-        <Text variant="bodyBold">Do you play as a man or a woman?</Text>
+        <Text variant="bodyBold">Which team will you be playing for?</Text>
         <Text variant="small" color="textMuted">
-          Your captain needs this to add you to men’s, ladies’ or mixed teams. You can change it later under Me.
+          Your captain needs this to add you to men’s or ladies’ teams. You can change it later under Me.
         </Text>
         <GenderField value={save.variables ?? null} onChange={(g) => save.mutate(g)} />
       </View>

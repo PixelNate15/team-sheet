@@ -13,7 +13,8 @@ export interface Profile {
   gender: Gender | null;
 }
 
-export type Gender = 'male' | 'female';
+/** Which teams a player can play for: men's, ladies' or either (stored as male / female / either). */
+export type Gender = 'male' | 'female' | 'either';
 /** Men's and ladies' teams are 'level' teams: a player is in at most one level and one mixed team. */
 export type TeamType = 'mens' | 'ladies' | 'mixed';
 

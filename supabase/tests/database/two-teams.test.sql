@@ -109,7 +109,7 @@ select throws_ok(
   $$ select public.save_fixture(99902, 9994, 'Mixed Opp', current_date + 7, '14:00', 'X', true, null, '',
        '[{"user_id":"00000000-0000-0000-0000-000000000e01","pair_number":1,"selection_order":1},
          {"user_id":"00000000-0000-0000-0000-000000000e04","pair_number":1,"selection_order":2}]'::jsonb) $$,
-  'P0001', 'Pair 1: a mixed pair must be a man and a woman', 'a mixed pair of two men is refused');
+  'P0001', 'Pair 1: a mixed pair can''t be two men''s players or two ladies'' players', 'a mixed pair of two men is refused');
 select lives_ok(
   $$ select public.save_fixture(99902, 9994, 'Mixed Opp', current_date + 7, '14:00', 'X', true, null, '',
        '[{"user_id":"00000000-0000-0000-0000-000000000e01","pair_number":1,"selection_order":1},
@@ -151,7 +151,7 @@ select is(array[public.times_played_up('00000000-0000-0000-0000-000000000e03', 9
 -- ------------------------------------------------------------------ results and views
 select throws_ok($$ insert into public.match_players (match_id, user_id, partner_user_id) values
   (99911, '00000000-0000-0000-0000-000000000e04', '00000000-0000-0000-0000-000000000e01') $$,
-  'P0001', 'Rubber 1: a mixed pair must be a man and a woman', 'a mixed result with two men is refused');
+  'P0001', 'Rubber 1: a mixed pair can''t be two men''s players or two ladies'' players', 'a mixed result with two men is refused');
 
 set local role authenticated;
 select tests.login('00000000-0000-0000-0000-000000000e31');

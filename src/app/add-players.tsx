@@ -76,7 +76,7 @@ export default function AddPlayers() {
       <TextField label="Search" value={search} onChangeText={setSearch} placeholder="Name" autoCorrect={false} clearButtonMode="while-editing" />
       <Text variant="small" color="textMuted">
         Showing players from lower teams of the same type and players without a team of this kind. Players who haven’t said
-        whether they play as a man or a woman can’t be added yet.
+        which team they’ll be playing for can’t be added yet.
       </Text>
       {q.isPending ? (
         <Skeleton count={4} height={86} />
