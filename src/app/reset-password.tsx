@@ -1,22 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
-import { z } from 'zod';
-
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/Field';
 import { Text } from '@/components/Text';
 import { useAuth } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
+import { resetPasswordSchema as schema } from '@/lib/password';
 import { supabase } from '@/lib/supabase';
 import { space, useTheme } from '@/theme';
-
-const schema = z
-  .object({
-    password: z.string().min(8, 'Use at least 8 characters').max(72, 'Use at most 72 characters'),
-    confirm: z.string(),
-  })
-  .refine((v) => v.password === v.confirm, { path: ['confirm'], message: 'Passwords don’t match' });
 
 type Errors = Partial<Record<'password' | 'confirm' | 'form', string>>;
 

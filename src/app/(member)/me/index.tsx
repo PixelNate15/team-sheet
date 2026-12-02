@@ -184,6 +184,10 @@ export default function Me() {
           <ListRow icon="help-buoy-outline" title="Support" subtitle={SUPPORT_EMAIL} tone="neutral" chevron={false} />
         </View>
         <View style={[styles.divider, { backgroundColor: c.border }]} />
+        <Pressable style={styles.row} onPress={() => router.push('/change-password')}>
+          <ListRow icon="key-outline" title="Change password" tone="neutral" />
+        </Pressable>
+        <View style={[styles.divider, { backgroundColor: c.border }]} />
         <Pressable style={styles.row} onPress={signOut}>
           <ListRow icon="log-out-outline" title="Sign out" tone="neutral" chevron={false} />
         </Pressable>

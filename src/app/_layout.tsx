@@ -155,6 +155,7 @@ function RootNavigator() {
         <Stack.Screen name="away-dates" options={{ ...modal, title: 'Away dates' }} />
         <Stack.Screen name="send-result/[fixtureId]" options={{ ...modal, title: 'Send the score' }} />
         <Stack.Screen name="profile" options={{ ...modal, title: 'Profile' }} />
+        <Stack.Screen name="change-password" options={{ ...modal, title: 'Change password' }} />
 
         <Stack.Protected guard={canCaptain}>
           <Stack.Screen name="(captain)" />

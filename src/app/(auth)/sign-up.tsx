@@ -15,6 +15,7 @@ import { Text } from '@/components/Text';
 import { authRedirectUrl } from '@/lib/auth-links';
 import { PRIVACY_POLICY_URL } from '@/lib/config';
 import { errorMessage } from '@/lib/errors';
+import { newPassword } from '@/lib/password';
 import { supabase } from '@/lib/supabase';
 import { radius, space, useTheme } from '@/theme';
 
@@ -32,7 +33,7 @@ const schema = z
     surname: name,
     gender: z.enum(['male', 'female'], { message: 'Choose man or woman' }),
     email: z.string().trim().email('Enter a valid email address'),
-    password: z.string().min(8, 'Use at least 8 characters').max(72, 'Use at most 72 characters'),
+    password: newPassword,
     confirm: z.string(),
     consent: z.literal(true, { message: 'Please confirm to continue' }),
   })

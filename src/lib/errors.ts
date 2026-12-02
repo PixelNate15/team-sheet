@@ -14,6 +14,15 @@ export function errorMessage(e: unknown): string {
   if (/invalid login credentials/i.test(msg)) {
     return 'That email and password don’t match an account.';
   }
+  if (/should be different from the old password/i.test(msg)) {
+    return 'Choose a password that’s different from your current one.';
+  }
+  if (/password is known to be weak|password should contain|weak password/i.test(msg)) {
+    return 'That password is too easy to guess. Try a longer one, or mix in numbers and symbols.';
+  }
+  if (/reauthentication|current password/i.test(msg)) {
+    return 'Please sign out and back in, then try changing your password again.';
+  }
   if (/email not confirmed/i.test(msg)) {
     return 'Please confirm your email address first. Check your inbox for the link.';
   }
